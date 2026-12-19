@@ -1,0 +1,15 @@
+.DS_Store
+
+# macOS
+**/.DS_Store
+
+# Android Studio / IntelliJ local files
+**/.idea/
+
+# IDE generated artifacts
+**/.artifacts/
+
+# Unrelated practice projects
+Leetcode/
+RecallApp — копия/
+RecallApp*копия/
