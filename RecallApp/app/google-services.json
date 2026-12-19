@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "300456651316",
+    "project_id": "recallapp-b5f6d",
+    "storage_bucket": "recallapp-b5f6d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:300456651316:android:d0a859059f8f83f9613861",
+        "android_client_info": {
+          "package_name": "com.example.recallapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCENO5wYJBV1slSa0mffQEL-8tm1AT9VeU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

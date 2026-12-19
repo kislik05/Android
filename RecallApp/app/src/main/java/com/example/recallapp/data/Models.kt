@@ -1,16 +1,21 @@
 package com.example.recallapp.data
 
+import com.google.firebase.firestore.DocumentId
+import com.google.firebase.firestore.ServerTimestamp
+import java.util.Date
+
 data class Deck(
-    val id: String,
-    val title: String,
-    val category: String,
-    val cardCount: Int
+    @DocumentId val id: String = "",
+    val title: String = "",
+    val category: String = "",
+    val cardCount: Int = 0,
+    @ServerTimestamp val createdAt: Date? = null
 )
 
 data class Flashcard(
-    val id: String,
-    val deckId: String,
-    val question: String,
-    val answer: String,
+    val id: String = "",
+    val deckId: String = "",
+    val question: String = "",
+    val answer: String = "",
     val mastered: Boolean = false
 )

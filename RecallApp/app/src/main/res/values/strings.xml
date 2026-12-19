@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">RecallApp</string>
+    <string name="smart_alarm_workout">⏱️ Smart Alarm Workout</string>
+    <string name="workout_card_desc">Boost your productivity and focus with interval timers &amp; alarms</string>
+    <string name="launch_btn">Launch</string>
+    <string name="start_studying">Start studying</string>
 </resources>
