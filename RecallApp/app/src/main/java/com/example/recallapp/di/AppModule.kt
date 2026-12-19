@@ -8,6 +8,7 @@ import com.example.recallapp.domain.repository.DeckRepository
 import com.example.recallapp.domain.repository.QuoteRepository
 import com.example.recallapp.ui.screens.DeckDetailViewModel
 import com.example.recallapp.ui.screens.DeckListViewModel
+import com.example.recallapp.ui.screens.StudyViewModel
 import com.example.recallapp.ui.screens.auth.LoginViewModel
 import com.example.recallapp.ui.screens.workout.WorkoutTimerViewModel
 import org.koin.core.module.dsl.viewModelOf
@@ -20,6 +21,7 @@ val appModule = module {
 
     viewModelOf(::WorkoutTimerViewModel)
     viewModelOf(::DeckDetailViewModel)
+    viewModelOf(::StudyViewModel)
     viewModelOf(::LoginViewModel)
     viewModelOf(::DeckListViewModel)
 }

@@ -17,5 +17,10 @@ data class Flashcard(
     val deckId: String = "",
     val question: String = "",
     val answer: String = "",
-    val mastered: Boolean = false
+    val mastered: Boolean = false,
+    val repetitions: Int = 0,
+    val intervalDays: Int = 0,
+    val easeFactor: Double = 2.5,
+    val nextReviewAt: Date? = null,
+    val lastReviewedAt: Date? = null
 )

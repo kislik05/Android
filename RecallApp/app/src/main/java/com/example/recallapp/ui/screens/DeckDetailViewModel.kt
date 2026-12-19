@@ -1,49 +1,107 @@
+
 package com.example.recallapp.ui.screens
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.recallapp.data.Flashcard
-import com.example.recallapp.domain.repository.QuoteRepository
-import kotlinx.coroutines.flow.MutableStateFlow
+import com.example.recallapp.domain.repository.DeckRepository
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import retrofit2.HttpException
-import java.io.IOException
+import java.util.UUID
 
 sealed interface CardsUiState {
     object Loading : CardsUiState
-    data class Success(val cards: List<Flashcard>) : CardsUiState
+
+    data class Success(
+        val cards: List<Flashcard>,
+        val title: String
+    ) : CardsUiState
+
     data class Error(val message: String) : CardsUiState
 }
 
 class DeckDetailViewModel(
-    val deckId: String,
-    private val repository: QuoteRepository
+    private val deckId: String,
+    private val repository: DeckRepository
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow<CardsUiState>(CardsUiState.Loading)
-    val uiState: StateFlow<CardsUiState> = _uiState.asStateFlow()
 
-    fun loadCards(limit: Int = 10) {
-        _uiState.value = CardsUiState.Loading
+    val uiState: StateFlow<CardsUiState> =
+        combine(repository.decksFlow, repository.cardsFlow(deckId)) { decks, cards ->
+            CardsUiState.Success(
+                cards = cards,
+                title = decks.firstOrNull { it.id == deckId }?.title ?: "Deck"
+            ) as CardsUiState
+        }
+            .catch { e ->
+                emit(CardsUiState.Error(e.message ?: "Failed to load cards"))
+            }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue = CardsUiState.Loading
+            )
+
+    // CREATE
+    fun addCard(question: String, answer: String) {
+        val cleanQuestion = question.trim()
+        val cleanAnswer = answer.trim()
+
+        if (cleanQuestion.isBlank() || cleanAnswer.isBlank()) return
+
         viewModelScope.launch {
-            _uiState.value = try {
-                val quotes = repository.getQuotes()
-                val cards = quotes.sortedBy { it.id }.take(limit).mapIndexed { index, quote ->
-                    Flashcard(
-                        id = "$deckId-${quote.id}",
-                        deckId = deckId,
-                        question = "Card #${index + 1}: ${quote.quote}",
-                        answer = quote.author
-                    )
-                }
-                CardsUiState.Success(cards)
-            } catch (e: IOException) {
-                CardsUiState.Error("No internet connection. Check your network and try again.")
-            } catch (e: HttpException) {
-                CardsUiState.Error("Server error (${e.code()}). Please try again later.")
+            try {
+                val card = Flashcard(
+                    id = UUID.randomUUID().toString(),
+                    deckId = deckId,
+                    question = cleanQuestion,
+                    answer = cleanAnswer,
+                    mastered = false
+                )
+
+                repository.addCard(deckId, card)
             } catch (e: Exception) {
-                CardsUiState.Error(e.message ?: "An unexpected error occurred.")
+                e.printStackTrace()
+            }
+        }
+    }
+
+    // UPDATE
+    fun updateCard(
+        card: Flashcard,
+        question: String,
+        answer: String
+    ) {
+        val cleanQuestion = question.trim()
+        val cleanAnswer = answer.trim()
+
+        if (cleanQuestion.isBlank() || cleanAnswer.isBlank()) return
+
+        viewModelScope.launch {
+            try {
+                repository.updateCard(
+                    deckId,
+                    card.copy(
+                        question = cleanQuestion,
+                        answer = cleanAnswer
+                    )
+                )
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
+    // DELETE
+    fun deleteCard(card: Flashcard) {
+        viewModelScope.launch {
+            try {
+                repository.deleteCard(deckId, card.id)
+            } catch (e: Exception) {
+                e.printStackTrace()
             }
         }
     }

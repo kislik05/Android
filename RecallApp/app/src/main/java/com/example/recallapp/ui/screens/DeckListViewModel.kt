@@ -37,20 +37,42 @@ class DeckListViewModel(
             initialValue = DeckListUiState.Loading
         )
 
-    fun addDeck(title: String, category: String, cardCount: Int) {
+    fun addDeck(title: String, category: String) {
         viewModelScope.launch {
             try {
-                val deck = Deck(
-                    title = title,
-                    category = category,
-                    cardCount = cardCount
+                deckRepository.addDeck(
+                    Deck(
+                        title = title.trim(),
+                        category = category.trim(),
+                        cardCount = 0
+                    )
                 )
-                deckRepository.addDeck(deck)
 
                 analytics.logEvent("deck_created") {
                     param("deck_category", category)
                 }
-            } catch (_: Exception) {}
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
+    fun updateDeck(deck: Deck, title: String, category: String) {
+        viewModelScope.launch {
+            try {
+                deckRepository.updateDeck(
+                    deck.copy(
+                        title = title.trim(),
+                        category = category.trim()
+                    )
+                )
+
+                analytics.logEvent("deck_updated") {
+                    param("deck_category", category)
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
         }
     }
 
@@ -62,7 +84,9 @@ class DeckListViewModel(
                 analytics.logEvent("deck_deleted") {
                     param("deck_category", category)
                 }
-            } catch (_: Exception) {}
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
         }
     }
 }

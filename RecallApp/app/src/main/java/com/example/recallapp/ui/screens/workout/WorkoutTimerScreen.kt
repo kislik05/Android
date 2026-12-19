@@ -26,7 +26,6 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -301,42 +300,6 @@ fun WorkoutTimerScreen(
                                     .heightIn(min = 48.dp)
                             ) {
                                 Text("Reset")
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(Spacing.xl))
-
-                        // Defense Requirement 5: Break It Testing Button
-                        Card(
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceVariant
-                            ),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Column(modifier = Modifier.padding(Spacing.md)) {
-                                Text(
-                                    text = "Defense Check #5: Break It Test",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Text(
-                                    text = "Simulates a coroutine/hardware fault to verify Loading -> Error -> Retry error recovery.",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    modifier = Modifier.padding(vertical = Spacing.xs)
-                                )
-                                Button(
-                                    onClick = { viewModel.triggerSimulatedError() },
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = MaterialTheme.colorScheme.error
-                                    ),
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .heightIn(min = 44.dp)
-                                ) {
-                                    Icon(Icons.Default.Warning, contentDescription = null)
-                                    Spacer(modifier = Modifier.size(Spacing.xs))
-                                    Text("Simulate Error (Break It)")
-                                }
                             }
                         }
                     }
