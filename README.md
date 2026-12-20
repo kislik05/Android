@@ -1,202 +1,199 @@
 # RecallApp
 
-<div align="center">
-
 ### Learn smarter. Remember longer.
 
-An Android application for memorizing information with flashcards and the **Spaced Repetition System (SRS)**.
+An Android flashcard application that helps users organize learning
+materials, practice active recall, and review information with spaced
+repetition.
 
-</div>
+![Android](https://img.shields.io/badge/Platform-Android-3DDC84?logo=android&logoColor=white)
+![Kotlin](https://img.shields.io/badge/Language-Kotlin-7F52FF?logo=kotlin&logoColor=white)
+![Jetpack
+Compose](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4)
 
----
+------------------------------------------------------------------------
 
 ## Overview
 
-**RecallApp** is an Android learning application designed to help users memorize information more effectively.
+**RecallApp** is a mobile learning application built around flashcards
+and a Spaced Repetition System (SRS). Users can create decks, add
+question-and-answer cards, study a deck, rate how well they remembered
+each answer, and track session progress.
 
-Users can create decks of flashcards containing questions and answers, organize learning materials by topic, and review cards using a spaced repetition algorithm.
-
-The application helps users build consistent study habits by tracking progress and prioritizing cards that are due for review.
-
-## Features
-
-### Flashcards and Decks
-- Create and manage flashcard decks.
-- Add flashcards with questions and answers.
-- Organize learning materials by subject.
-- Track the number of cards in each deck.
-- Monitor learning progress.
-
-### Spaced Repetition System (SRS)
-RecallApp uses spaced repetition to help users remember information over longer periods.
-
-During a study session, users can rate their knowledge of each flashcard:
-
-| Rating | Description |
-|---|---|
-| Again | Review the card again soon. |
-| Hard | The card was difficult to remember. |
-| Good | The card was remembered correctly. |
-| Easy | The answer was remembered easily. |
-
-The application calculates the next review interval based on the selected rating and the card's review history.
-
-Additional study features:
-- Study all flashcards in a deck.
-- Study only cards that are due.
-- View due and upcoming cards.
-- Track mastered and new cards.
-- Navigate between cards.
-- Flip cards to reveal answers.
-- Review mistakes and track study progress.
-
-### Workout Timer
-- Dedicated workout timer screen.
-- Timer state management.
-- Scheduled timer notifications and alarm handling.
-
-### Authentication and Cloud Integration
-- User authentication with Firebase Authentication.
-- Cloud storage using Cloud Firestore.
-- User-specific data organization.
-- Firebase Cloud Messaging integration.
-
-### External API
-- REST API integration using Retrofit.
-- Quote data retrieval.
-
-## Tech Stack
-
-| Technology | Purpose |
-|---|---|
-| Kotlin | Main programming language |
-| Jetpack Compose | Declarative UI |
-| Material 3 | UI components and styling |
-| Navigation Compose | Screen navigation |
-| StateFlow | Reactive UI state management |
-| Koin | Dependency injection |
-| Firebase Authentication | User authentication |
-| Cloud Firestore | Cloud database |
-| Firebase Cloud Messaging | Push notifications |
-| Retrofit | REST API communication |
-| Gradle | Build system |
-
-## Architecture
-
-The project is organized into separate layers to keep application logic, data operations, and UI code structured.
-
-```text
-RecallApp/
-├── app/
-│   └── src/
-│       └── main/
-│           ├── java/com/example/recallapp/
-│           │   ├── data/
-│           │   │   ├── remote/
-│           │   │   └── repository/
-│           │   ├── domain/
-│           │   │   └── srs/
-│           │   ├── di/
-│           │   ├── navigation/
-│           │   └── ui/
-│           │       ├── components/
-│           │       └── screens/
-│           └── AndroidManifest.xml
-└── build.gradle.kts
-```
-
-**Main layers:**
-
-- **Data** — data models, remote services, and repository implementations.
-- **Domain** — application logic, including spaced repetition calculations.
-- **DI** — dependency injection configuration using Koin.
-- **UI** — Jetpack Compose screens and reusable components.
-- **Navigation** — application navigation between screens.
+The app also includes a **Focus Timer** to support focused study
+sessions.
 
 ## Screenshots
 
-Screenshots of the application will be added here.
+| Authentication                                              | Deck list                                         |
+|-------------------------------------------------------------|---------------------------------------------------|
+| ![Authentication screen](screenshots/01-authentication.png) | ![Deck list screen](screenshots/02-deck-list.png) |
 
-<!-- Add screenshots to a repository folder, for example:
-     RecallApp/screenshots/
-     Then reference them using relative paths.
--->
+| Study session                                             | Deck details                                            |
+|-----------------------------------------------------------|---------------------------------------------------------|
+| ![Study session screen](screenshots/03-study-session.png) | ![Deck details screen](screenshots/04-deck-details.png) |
+
+| Focus timer                                           | Session complete                                                |
+|-------------------------------------------------------|-----------------------------------------------------------------|
+| ![Focus timer screen](screenshots/05-focus-timer.png) | ![Session complete screen](screenshots/06-session-complete.png) |
+
+## Features
+
+### Flashcards and decks
+
+- Create, edit, and delete learning decks.
+- Organize decks by category.
+- Add, edit, and delete flashcards with a question and an answer.
+- View deck statistics, including total, mastered, new, due, and
+  upcoming cards.
+
+### Study mode and spaced repetition
+
+- Study all cards in a deck or focus on cards that are due.
+- Reveal the other side of a flashcard.
+- Rate recall using **Again**, **Hard**, **Good**, and **Easy**.
+- Move between cards and follow session progress.
+- Review mistakes or repeat a completed session.
+- View the number of reviewed cards and mistakes.
+
+### Focus Timer
+
+- Set a custom focus duration.
+- Use quick presets.
+- Start, pause, and reset the timer.
+- Receive a notification when a timer session finishes.
+
+### Account and cloud features
+
+- Sign in and create an account with Firebase Authentication.
+- Store user learning data in Cloud Firestore.
+- Integrate Firebase Cloud Messaging for push notifications.
+
+## Technology Stack
+
+| Technology                    | Role in the project                     |
+|-------------------------------|-----------------------------------------|
+| Kotlin                        | Main application language               |
+| Jetpack Compose               | Declarative UI toolkit                  |
+| Material 3                    | UI components and visual styling        |
+| Navigation Compose            | Navigation between app screens          |
+| Android ViewModel / StateFlow | UI state management                     |
+| Kotlin Coroutines             | Asynchronous work                       |
+| Koin                          | Dependency injection                    |
+| Firebase Authentication       | Account authentication                  |
+| Cloud Firestore               | Cloud data storage                      |
+| Firebase Cloud Messaging      | Push messaging                          |
+| Retrofit + Gson               | REST API communication and JSON parsing |
+| Gradle                        | Build configuration                     |
+
+## Architecture
+
+The codebase is organized into packages that separate UI, application
+state, data access, and supporting infrastructure.
+
+``` text
+com.example.recallapp/
+├── data/
+│   ├── remote/          # API and Firebase messaging integration
+│   └── repository/      # Repository implementations
+├── di/                  # Koin and Firebase/Network modules
+├── domain/
+│   ├── model/           # Domain models
+│   ├── repository/      # Repository contracts
+│   └── srs/             # Spaced-repetition logic
+├── navigation/          # Navigation Compose graph
+└── ui/
+    ├── components/      # Reusable Compose components
+    ├── screens/         # App screens and ViewModels
+    └── theme/           # Colors, typography, and theme
+```
+
+### Main responsibilities
+
+- **UI:** Compose screens display application content and collect
+  observable state.
+- **ViewModels:** Hold screen state and coordinate user actions using
+  lifecycle-aware coroutines.
+- **Repositories:** Provide a boundary between UI-facing logic and data
+  sources.
+- **Data:** Contains repository implementations and remote-service
+  integration.
+- **Domain / SRS:** Contains the quote domain model and
+  spaced-repetition calculation logic.
+- **Dependency injection:** Koin provides application dependencies and
+  ViewModels.
+
+This is a high-level view of the current project structure; it does not
+imply that every package is a fully isolated Clean Architecture layer.
+
+## Spaced Repetition Workflow
+
+During a study session, the user recalls an answer before revealing or
+checking the card. The user then chooses one of four ratings:
+
+| Rating    | Meaning                                     |
+|-----------|---------------------------------------------|
+| **Again** | The answer was forgotten; review it sooner. |
+| **Hard**  | The answer was difficult to recall.         |
+| **Good**  | The answer was remembered.                  |
+| **Easy**  | The answer was recalled easily.             |
+
+The selected rating is used by the app’s SRS logic to determine the next
+review interval. The deck screen presents a summary of mastered, new,
+due, and upcoming cards.
 
 ## Getting Started
 
 ### Requirements
 
-- Android Studio
-- Android SDK
-- JDK compatible with the project's Gradle configuration
-- Android device or emulator
+- Android Studio with Android SDK support.
+- A JDK compatible with the Gradle / Android Gradle Plugin versions
+  configured in the project.
+- An Android device or emulator.
+- A Firebase project configured for the app.
 
-### Installation
+### Setup
 
-1. Clone the repository:
+1.  Clone the repository:
 
-```bash
-git clone https://github.com/kislik05/Android.git
-```
+    ``` bash
+    git clone https://github.com/kislik05/Android.git
+    ```
 
-2. Open the `RecallApp` folder in Android Studio.
+2.  Open the `RecallApp` directory in Android Studio.
 
-3. Configure Firebase:
-   - Create or select a Firebase project.
-   - Register the Android application.
-   - Add the required `google-services.json` file to the `app/` directory.
-   - Enable the Firebase services required by the application.
+3.  Configure Firebase for the Android application:
 
-4. Sync the project with Gradle.
+    - Register the application in your Firebase project using the
+      application ID `com.example.recallapp`.
+    - Place the matching `google-services.json` file in
+      `RecallApp/app/`.
+    - Enable the Firebase services used by the project, including
+      Authentication, Cloud Firestore, and Cloud Messaging.
 
-5. Run the application on an Android device or emulator.
+4.  Sync the project with Gradle.
 
-### Build from Terminal
+5.  Run the `app` configuration on a connected Android device or
+    emulator.
 
-Navigate to the application directory:
+### Build from the terminal
 
-```bash
-cd RecallApp
-```
+From the `RecallApp` directory:
 
-Compile the Kotlin code:
-
-```bash
+``` bash
 ./gradlew :app:compileDebugKotlin
-```
-
-Build the debug APK:
-
-```bash
 ./gradlew :app:assembleDebug
 ```
 
-## Project Purpose
+## Project Information
 
-RecallApp was developed as an Android Development university final project.
+- **Project:** RecallApp
+- **Course:** Android Development
+- **Institution:** KBTU
+- **Author:** Timofey Kislov
+- **Repository:**
+  [github.com/kislik05/Android](https://github.com/kislik05/Android)
 
-The main goal is to demonstrate practical Android development skills, including:
-
-- Kotlin programming.
-- Modern Android UI development with Jetpack Compose.
-- Application architecture and separation of concerns.
-- Dependency injection.
-- Firebase integration.
-- REST API communication.
-- State management.
-- Spaced repetition algorithms.
-- Asynchronous operations.
-
-## Author
-
-**Timofey Kislov**
-
-GitHub: [@kislik05](https://github.com/kislik05)
-
----
-
-<div align="center">
+------------------------------------------------------------------------
 
 **RecallApp — Learn today. Remember tomorrow.**
-
-</div>
