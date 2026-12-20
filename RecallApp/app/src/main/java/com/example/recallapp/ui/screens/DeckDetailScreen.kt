@@ -2,15 +2,23 @@
 package com.example.recallapp.ui.screens
 
 import android.content.res.Configuration
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -21,8 +29,11 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -42,8 +53,6 @@ import androidx.compose.ui.unit.dp
 import com.example.recallapp.data.Flashcard
 import com.example.recallapp.ui.components.EmptyState
 import com.example.recallapp.ui.components.ErrorState
-import com.example.recallapp.ui.components.SectionHeader
-import com.example.recallapp.ui.components.StatPill
 import com.example.recallapp.ui.theme.RecallAppTheme
 import com.example.recallapp.ui.theme.Spacing
 import org.koin.androidx.compose.koinViewModel
@@ -120,7 +129,8 @@ fun DeckDetailContent(
                     Text(
                         text = title,
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        overflow = TextOverflow.Ellipsis,
+                        fontWeight = FontWeight.SemiBold
                     )
                 },
                 navigationIcon = {
@@ -169,160 +179,138 @@ fun DeckDetailContent(
                 val upcomingCount = cards.count {
                     it.nextReviewAt != null && it.nextReviewAt.after(now)
                 }
+                val masteredCount = cards.count { it.mastered }
                 val dueTotal = newCount + dueCount
 
-                Column(
+                LazyColumn(
+                    contentPadding = PaddingValues(
+                        horizontal = Spacing.md,
+                        vertical = Spacing.md
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.md),
                     modifier = Modifier
                         .padding(padding)
                         .fillMaxSize()
                 ) {
                     if (cards.isNotEmpty()) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(Spacing.md),
-                            modifier = Modifier.padding(Spacing.md)
-                        ) {
-                            StatPill(
-                                label = "Cards",
-                                value = cards.size.toString()
-                            )
-                            StatPill(
-                                label = "Mastered",
-                                value = cards.count { it.mastered }.toString()
+                        item {
+                            DeckOverview(
+                                total = cards.size,
+                                mastered = masteredCount,
+                                new = newCount,
+                                due = dueCount,
+                                upcoming = upcomingCount
                             )
                         }
 
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = Spacing.md)
-                        ) {
-                            Box(Modifier.weight(1f)) {
-                                StatPill(
-                                    label = "New",
-                                    value = newCount.toString()
-                                )
-                            }
-                            Box(Modifier.weight(1f)) {
-                                StatPill(
-                                    label = "Due",
-                                    value = dueCount.toString()
-                                )
-                            }
-                            Box(Modifier.weight(1f)) {
-                                StatPill(
-                                    label = "Upcoming",
-                                    value = upcomingCount.toString()
-                                )
-                            }
-                        }
+                        item {
+                            Column(
+                                verticalArrangement = Arrangement.spacedBy(Spacing.sm)
+                            ) {
+                                Button(
+                                    onClick = { onStudyClick(true) },
+                                    enabled = dueTotal > 0,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = 54.dp)
+                                ) {
 
-                        Button(
-                            onClick = { onStudyClick(true) },
-                            enabled = dueTotal > 0,
-                            modifier = Modifier
-                                .padding(horizontal = Spacing.md)
-                                .padding(top = Spacing.md)
-                                .fillMaxWidth()
-                                .heightIn(min = 48.dp)
-                        ) {
-                            Text("Study due cards ($dueTotal)")
-                        }
+                                    Text(
+                                        text = "Study due cards ($dueTotal)",
+                                        modifier = Modifier.padding(start = 8.dp),
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                }
 
-                        OutlinedButton(
-                            onClick = { onStudyClick(false) },
-                            modifier = Modifier
-                                .padding(horizontal = Spacing.md)
-                                .padding(top = Spacing.sm)
-                                .fillMaxWidth()
-                                .heightIn(min = 48.dp)
-                        ) {
-                            Text("Study all cards")
+                                OutlinedButton(
+                                    onClick = { onStudyClick(false) },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = 50.dp)
+                                ) {
+                                    Text("Study all cards")
+                                }
+                            }
                         }
                     }
 
-                    Button(
-                        onClick = { openAddDialog() },
-                        modifier = Modifier
-                            .padding(Spacing.md)
-                            .fillMaxWidth()
-                            .heightIn(min = 48.dp)
-                    ) {
-                        Icon(
-                            Icons.Default.Add,
-                            contentDescription = null
-                        )
-                        Text(
-                            text = "Add card",
-                            modifier = Modifier.padding(start = 8.dp)
-                        )
+                    item {
+                        FilledTonalButton(
+                            onClick = { openAddDialog() },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 50.dp)
+                        ) {
+                            Icon(
+                                Icons.Default.Add,
+                                contentDescription = null
+                            )
+                            Text(
+                                "Add new card",
+                                modifier = Modifier.padding(start = 8.dp),
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
                     }
 
                     if (cards.isEmpty()) {
-                        EmptyState(
-                            message = "No cards in this deck yet",
-                            modifier = Modifier.weight(1f)
-                        )
+                        item {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 250.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                EmptyState(
+                                    message = "No cards in this deck yet"
+                                )
+                            }
+                        }
                     } else {
-                        SectionHeader(
-                            title = "All cards",
-                            subtitle = "Your saved flashcards"
-                        )
+                        item {
+                            Column(
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                                modifier = Modifier.padding(
+                                    top = Spacing.sm,
+                                    bottom = Spacing.xs
+                                )
+                            ) {
+                                Text(
+                                    text = "Your flashcards",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = "${cards.size} cards in this deck",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
 
-                        LazyColumn(
-                            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
-                            contentPadding = PaddingValues(
-                                horizontal = Spacing.md,
-                                vertical = Spacing.sm
-                            ),
-                            modifier = Modifier.fillMaxSize()
-                        ) {
-                            items(cards, key = { it.id }) { card ->
-                                Card(
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    Column(
-                                        modifier = Modifier.padding(Spacing.md)
-                                    ) {
-                                        Row(
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            modifier = Modifier.fillMaxWidth()
-                                        ) {
-                                            Text(
-                                                text = card.question,
-                                                style = MaterialTheme.typography.titleMedium,
-                                                modifier = Modifier.weight(1f)
-                                            )
+                        items(
+                            items = cards,
+                            key = { it.id }
+                        ) { card ->
+                            var visible by remember { mutableStateOf(false) }
 
-                                            IconButton(
-                                                onClick = { openEditDialog(card) }
-                                            ) {
-                                                Icon(
-                                                    Icons.Default.Edit,
-                                                    contentDescription = "Edit card"
-                                                )
-                                            }
+                            LaunchedEffect(card.id) {
+                                visible = true
+                            }
 
-                                            IconButton(
-                                                onClick = { deletingCard = card }
-                                            ) {
-                                                Icon(
-                                                    Icons.Default.Delete,
-                                                    contentDescription = "Delete card",
-                                                    tint = MaterialTheme.colorScheme.error
-                                                )
-                                            }
-                                        }
-
-                                        Text(
-                                            text = card.answer,
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            modifier = Modifier.padding(top = 4.dp)
+                            AnimatedVisibility(
+                                visible = visible,
+                                enter = fadeIn(tween(350)) +
+                                        slideInVertically(
+                                            animationSpec = tween(350),
+                                            initialOffsetY = { it / 8 }
                                         )
-                                    }
-                                }
+                            ) {
+                                FlashcardItem(
+                                    card = card,
+                                    onEdit = { openEditDialog(card) },
+                                    onDelete = { deletingCard = card }
+                                )
                             }
                         }
                     }
@@ -335,26 +323,40 @@ fun DeckDetailContent(
         AlertDialog(
             onDismissRequest = { showCardDialog = false },
             title = {
-                Text(if (editingCard == null) "Add card" else "Edit card")
+                Text(
+                    if (editingCard == null) "Create flashcard"
+                    else "Edit flashcard",
+                    fontWeight = FontWeight.Bold
+                )
             },
             text = {
                 Column(
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(Spacing.md)
                 ) {
+                    Text(
+                        text = "Add a question and its answer.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+
                     OutlinedTextField(
                         value = question,
                         onValueChange = { question = it },
                         label = { Text("Question") },
+                        placeholder = { Text("What do you want to learn?") },
                         modifier = Modifier.fillMaxWidth(),
-                        singleLine = false
+                        minLines = 2,
+                        maxLines = 4
                     )
 
                     OutlinedTextField(
                         value = answer,
                         onValueChange = { answer = it },
                         label = { Text("Answer") },
+                        placeholder = { Text("Write the answer here...") },
                         modifier = Modifier.fillMaxWidth(),
-                        singleLine = false
+                        minLines = 2,
+                        maxLines = 5
                     )
                 }
             },
@@ -394,9 +396,17 @@ fun DeckDetailContent(
     deletingCard?.let { card ->
         AlertDialog(
             onDismissRequest = { deletingCard = null },
-            title = { Text("Delete card?") },
+            title = {
+                Text(
+                    "Delete flashcard?",
+                    fontWeight = FontWeight.Bold
+                )
+            },
             text = {
-                Text("Are you sure you want to delete this card? This action cannot be undone.")
+                Text(
+                    "Are you sure you want to delete this card? " +
+                            "This action cannot be undone."
+                )
             },
             confirmButton = {
                 TextButton(
@@ -407,7 +417,8 @@ fun DeckDetailContent(
                 ) {
                     Text(
                         "Delete",
-                        color = MaterialTheme.colorScheme.error
+                        color = MaterialTheme.colorScheme.error,
+                        fontWeight = FontWeight.SemiBold
                     )
                 }
             },
@@ -419,6 +430,237 @@ fun DeckDetailContent(
                 }
             }
         )
+    }
+}
+
+@Composable
+private fun DeckOverview(
+    total: Int,
+    mastered: Int,
+    new: Int,
+    due: Int,
+    upcoming: Int
+) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(Spacing.md)
+    ) {
+        Card(
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.primaryContainer
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .animateContentSize()
+        ) {
+            Column(
+                modifier = Modifier.padding(Spacing.lg)
+            ) {
+                Text(
+                    text = "TOTAL FLASHCARDS",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    fontWeight = FontWeight.SemiBold
+                )
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                Row(
+                    verticalAlignment = Alignment.Bottom
+                ) {
+                    Text(
+                        text = total.toString(),
+                        style = MaterialTheme.typography.headlineLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+
+                    Text(
+                        text = if (total == 1) " card" else " cards",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.padding(
+                            start = 6.dp,
+                            bottom = 5.dp
+                        )
+                    )
+                }
+
+                Text(
+                    text = "Keep learning, one card at a time.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            }
+        }
+
+        Column(
+            verticalArrangement = Arrangement.spacedBy(Spacing.sm)
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                StatTile(
+                    label = "Mastered",
+                    value = mastered,
+                    modifier = Modifier.weight(1f)
+                )
+                StatTile(
+                    label = "New",
+                    value = new,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                StatTile(
+                    label = "Due",
+                    value = due,
+                    modifier = Modifier.weight(1f)
+                )
+                StatTile(
+                    label = "Upcoming",
+                    value = upcoming,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatTile(
+    label: String,
+    value: Int,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainer
+        ),
+        modifier = modifier
+            .heightIn(min = 88.dp)
+            .animateContentSize()
+    ) {
+        Column(
+            verticalArrangement = Arrangement.Center,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(Spacing.md)
+        ) {
+            Text(
+                text = value.toString(),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary
+            )
+
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@Composable
+private fun FlashcardItem(
+    card: Flashcard,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit
+) {
+    Card(
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = 1.dp
+        ),
+        modifier = Modifier
+            .fillMaxWidth()
+            .animateContentSize()
+    ) {
+        Column(
+            modifier = Modifier.padding(Spacing.md)
+        ) {
+            Row(
+                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(end = Spacing.sm)
+                ) {
+                    Text(
+                        text = "QUESTION",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    Spacer(modifier = Modifier.height(6.dp))
+
+                    Text(
+                        text = card.question,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+
+                Row {
+                    IconButton(
+                        onClick = onEdit,
+                        modifier = Modifier.size(40.dp)
+                    ) {
+                        Icon(
+                            Icons.Default.Edit,
+                            contentDescription = "Edit card",
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
+
+                    IconButton(
+                        onClick = onDelete,
+                        modifier = Modifier.size(40.dp)
+                    ) {
+                        Icon(
+                            Icons.Default.Delete,
+                            contentDescription = "Delete card",
+                            tint = MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(Spacing.md))
+
+            Divider(
+                color = MaterialTheme.colorScheme.outlineVariant
+            )
+
+            Spacer(modifier = Modifier.height(Spacing.md))
+
+            Text(
+                text = "ANSWER",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.secondary,
+                fontWeight = FontWeight.Bold
+            )
+
+            Spacer(modifier = Modifier.height(6.dp))
+
+            Text(
+                text = card.answer,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
     }
 }
 

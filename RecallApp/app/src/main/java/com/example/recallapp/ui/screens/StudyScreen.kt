@@ -313,17 +313,20 @@ fun StudyScreen(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(Spacing.md)
                         ) {
-                            Box(Modifier.weight(1f)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(Spacing.md)
+                            ) {
                                 StatPill(
                                     label = "Reviewed",
-                                    value = reviewedIds.size.toString()
+                                    value = reviewedIds.size.toString(),
+                                    modifier = Modifier.weight(1f)
                                 )
-                            }
 
-                            Box(Modifier.weight(1f)) {
                                 StatPill(
                                     label = "Mistakes",
-                                    value = mistakeIds.size.toString()
+                                    value = mistakeIds.size.toString(),
+                                    modifier = Modifier.weight(1f)
                                 )
                             }
                         }

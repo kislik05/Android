@@ -1,9 +1,16 @@
+
 package com.example.recallapp.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ExitToApp
@@ -61,18 +68,24 @@ fun DeckListScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("RecallIt") },
-                actions = {
-                    IconButton(onClick = onWorkoutClick) {
-                        Icon(
-                            Icons.Default.PlayArrow,
-                            contentDescription = "Workout Timer"
+                title = {
+                    Column {
+                        Text(
+                            text = "RecallApp",
+                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.titleLarge
+                        )
+                        Text(
+                            text = "Your personal learning space",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-
+                },
+                actions = {
                     IconButton(onClick = onSignOut) {
                         Icon(
-                            Icons.Default.ExitToApp,
+                            imageVector = Icons.Default.ExitToApp,
                             contentDescription = "Sign Out"
                         )
                     }
@@ -86,10 +99,12 @@ fun DeckListScreen(
                     deckTitle = ""
                     deckCategory = ""
                     showDeckDialog = true
-                }
+                },
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
             ) {
                 Icon(
-                    Icons.Default.Add,
+                    imageVector = Icons.Default.Add,
                     contentDescription = "Add Deck"
                 )
             }
@@ -135,60 +150,67 @@ fun DeckListScreen(
                 }
 
                 LazyColumn(
-                    contentPadding = PaddingValues(vertical = Spacing.md),
-                    verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+                    contentPadding = PaddingValues(
+                        top = Spacing.md,
+                        bottom = 100.dp
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.md),
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(padding)
                 ) {
-                    item {
+                    // Focus timer card
+                    item(key = "focus_timer") {
                         Card(
+                            onClick = onWorkoutClick,
                             colors = CardDefaults.cardColors(
                                 containerColor = MaterialTheme.colorScheme.primaryContainer
                             ),
                             elevation = CardDefaults.cardElevation(
-                                defaultElevation = 4.dp
+                                defaultElevation = 2.dp
                             ),
-                            onClick = onWorkoutClick,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(
-                                    horizontal = Spacing.md,
-                                    vertical = Spacing.xs
-                                )
+                                .padding(horizontal = Spacing.md)
+                                .animateContentSize()
                         ) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier.padding(Spacing.md)
                             ) {
                                 Surface(
-                                    shape = MaterialTheme.shapes.medium,
+                                    shape = MaterialTheme.shapes.large,
                                     color = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(48.dp)
+                                    modifier = Modifier.size(54.dp)
                                 ) {
-                                    Box(contentAlignment = Alignment.Center) {
+                                    Box(
+                                        contentAlignment = Alignment.Center
+                                    ) {
                                         Icon(
                                             imageVector = Icons.Default.PlayArrow,
                                             contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.onPrimary
+                                            tint = MaterialTheme.colorScheme.onPrimary,
+                                            modifier = Modifier.size(30.dp)
                                         )
                                     }
                                 }
 
-                                Spacer(modifier = Modifier.size(Spacing.md))
+                                Spacer(modifier = Modifier.width(Spacing.md))
 
                                 Column(
                                     modifier = Modifier.weight(1f)
                                 ) {
                                     Text(
-                                        text = "⏱️ Focus Alarm & Timer",
+                                        text = "Focus Timer",
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onPrimaryContainer
                                     )
 
+                                    Spacer(modifier = Modifier.height(4.dp))
+
                                     Text(
-                                        text = "Boost productivity with interval timers & alarms",
+                                        text = "Stay focused. Make every minute count.",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onPrimaryContainer.copy(
                                             alpha = 0.8f
@@ -196,42 +218,63 @@ fun DeckListScreen(
                                     )
                                 }
 
-                                Button(onClick = onWorkoutClick) {
-                                    Text("Launch")
+                                Spacer(modifier = Modifier.width(Spacing.xs))
+
+                                FilledTonalButton(
+                                    onClick = onWorkoutClick
+                                ) {
+                                    Text("Start")
                                 }
                             }
                         }
                     }
 
-                    item {
-                        LazyRow(
-                            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-                            contentPadding = PaddingValues(
-                                horizontal = Spacing.md
-                            ),
-                            modifier = Modifier.fillMaxWidth()
+                    // Categories
+                    item(key = "categories") {
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(Spacing.sm)
                         ) {
-                            items(categories) { category ->
-                                TagChip(
-                                    text = category,
-                                    selected = category == selectedCategory,
-                                    onClick = {
-                                        selectedCategory = category
-                                    }
+                            Text(
+                                text = "Categories",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.padding(
+                                    horizontal = Spacing.md
                                 )
+                            )
+
+                            LazyRow(
+                                horizontalArrangement = Arrangement.spacedBy(
+                                    Spacing.sm
+                                ),
+                                contentPadding = PaddingValues(
+                                    horizontal = Spacing.md
+                                ),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                items(categories) { category ->
+                                    TagChip(
+                                        text = category,
+                                        selected = category == selectedCategory,
+                                        onClick = {
+                                            selectedCategory = category
+                                        }
+                                    )
+                                }
                             }
                         }
                     }
 
-                    item {
+                    // Deck section header
+                    item(key = "deck_header") {
                         SectionHeader(
-                            title = "Cloud Decks",
+                            title = "My Decks",
                             subtitle = "${filteredDecks.size} decks"
                         )
                     }
 
                     if (filteredDecks.isEmpty()) {
-                        item {
+                        item(key = "empty_state") {
                             EmptyState(
                                 message = if (selectedCategory == "All") {
                                     "No decks yet. Tap '+' to create your first deck!"
@@ -242,28 +285,55 @@ fun DeckListScreen(
                             )
                         }
                     } else {
-                        items(
+                        itemsIndexed(
                             items = filteredDecks,
-                            key = { it.id.ifEmpty { it.title } }
-                        ) { deck ->
-                            DeckCard(
-                                deck = deck,
-                                onClick = {
-                                    onDeckClick(deck.id)
-                                },
-                                onEdit = {
-                                    editingDeck = deck
-                                    deckTitle = deck.title
-                                    deckCategory = deck.category
-                                    showDeckDialog = true
-                                },
-                                onDelete = {
-                                    deletingDeck = deck
-                                },
-                                modifier = Modifier.padding(
-                                    horizontal = Spacing.md
+                            key = { _, deck ->
+                                deck.id.ifEmpty { deck.title }
+                            }
+                        ) { index, deck ->
+
+                            var visible by remember(deck.id) {
+                                mutableStateOf(false)
+                            }
+
+                            LaunchedEffect(deck.id) {
+                                visible = true
+                            }
+
+                            AnimatedVisibility(
+                                visible = visible,
+                                enter = fadeIn(
+                                    animationSpec = tween(
+                                        durationMillis = 350,
+                                        delayMillis = (index * 45).coerceAtMost(360)
+                                    )
+                                ) + slideInVertically(
+                                    initialOffsetY = { it / 8 },
+                                    animationSpec = tween(
+                                        durationMillis = 350,
+                                        delayMillis = (index * 45).coerceAtMost(360)
+                                    )
                                 )
-                            )
+                            ) {
+                                DeckCard(
+                                    deck = deck,
+                                    onClick = {
+                                        onDeckClick(deck.id)
+                                    },
+                                    onEdit = {
+                                        editingDeck = deck
+                                        deckTitle = deck.title
+                                        deckCategory = deck.category
+                                        showDeckDialog = true
+                                    },
+                                    onDelete = {
+                                        deletingDeck = deck
+                                    },
+                                    modifier = Modifier
+                                        .padding(horizontal = Spacing.md)
+                                        .animateContentSize()
+                                )
+                            }
                         }
                     }
                 }
@@ -303,7 +373,9 @@ fun DeckListScreen(
                         value = deckCategory,
                         onValueChange = { deckCategory = it },
                         label = { Text("Category") },
-                        placeholder = { Text("e.g. Languages, History, IT") },
+                        placeholder = {
+                            Text("e.g. Languages, History, IT")
+                        },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -312,7 +384,7 @@ fun DeckListScreen(
             confirmButton = {
                 TextButton(
                     enabled = deckTitle.isNotBlank() &&
-                        deckCategory.isNotBlank(),
+                            deckCategory.isNotBlank(),
                     onClick = {
                         val currentDeck = editingDeck
 
@@ -334,7 +406,9 @@ fun DeckListScreen(
                         editingDeck = null
                     }
                 ) {
-                    Text(if (editingDeck == null) "Create" else "Save")
+                    Text(
+                        if (editingDeck == null) "Create" else "Save"
+                    )
                 }
             },
             dismissButton = {
@@ -362,7 +436,7 @@ fun DeckListScreen(
             text = {
                 Text(
                     "Are you sure you want to delete \"${deck.title}\"? " +
-                        "All flashcards in this deck will also be deleted."
+                            "All flashcards in this deck will also be deleted."
                 )
             },
             confirmButton = {

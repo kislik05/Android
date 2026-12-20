@@ -40,9 +40,16 @@ class TimerAlarmReceiver : BroadcastReceiver() {
             WorkoutTimerViewModel.CHANNEL_ID
         )
             .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle("Workout completed!")
-            .setContentText("Your workout timer has finished.")
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setContentTitle("Focus session completed! 🎉")
+            .setContentText("Great work! Take a short break and recharge.")
+            .setStyle(
+                NotificationCompat.BigTextStyle()
+                    .bigText(
+                        "Great work! You've completed your focus session. " +
+                                "Take a short break, relax, and recharge."
+                    )
+            )
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .build()
 
@@ -50,7 +57,10 @@ class TimerAlarmReceiver : BroadcastReceiver() {
             Context.NOTIFICATION_SERVICE
         ) as NotificationManager
 
-        manager.notify(WorkoutTimerViewModel.NOTIFICATION_ID, notification)
+        manager.notify(
+            WorkoutTimerViewModel.NOTIFICATION_ID,
+            notification
+        )
     }
 
     private fun createNotificationChannel(context: Context) {
